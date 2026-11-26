@@ -5,7 +5,7 @@ An Agent Skill that takes a coding agent through a whole Flagsmith job:
 
 Built for Toggle Wars (WeMakeDevs × Flagsmith), Track 04: Flagsmith Agent Skills.
 
-> Status: work in progress (Day 1). Stages 1–2 work. Launch, watch, rollout and cleanup are next.
+> Status: Day 1. All 6 stages are built and tested against a mock CLI. Next: a live run on Flagsmith Cloud.
 
 ## The workflow
 
@@ -31,6 +31,13 @@ cp -r skills/flagsmith-prove-it ~/.claude/skills/        # Claude Code
 # or for other agents, copy into their skills folder
 ```
 Requires the Flagsmith CLI, git, jq, python3 and gh.
+
+## Demo traffic
+`demo/simulate.py` sends simulated users (exposure + conversion events) so an experiment has data to analyse:
+```bash
+FLAGSMITH_ENVIRONMENT=<client key> python3 demo/simulate.py --flag new_checkout \
+  --event checkout_click --users 900 --rate control=0.30 --rate treatment=0.40
+```
 
 ## Quick test (no Flagsmith needed)
 ```bash

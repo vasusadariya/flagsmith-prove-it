@@ -3,15 +3,15 @@
 
 Usage:
   state.py status <name>
-  state.py init <name> <json>          # used by plan.py
-  state.py advance <name> <stage> [json]
   state.py tokens <name> <stage> <count>
   state.py log <name> <message>
+  state.py reset <name>                 # only before launch
+Other scripts import load/save/init/advance/log.
 """
 import json, os, sys, datetime
 
 STAGES = ["plan", "preflight", "launch", "watch", "rollout", "cleanup", "done"]
-ROOT = os.environ.get("PROVE_IT_DIR", ".flagsmith/experiments")
+ROOT = os.environ.get("PROVE_IT_DIR", ".flagsmith")
 
 
 def now():
@@ -19,7 +19,7 @@ def now():
 
 
 def path(name):
-    return os.path.join(ROOT, f"{name}.json")
+    return os.path.join(ROOT, "experiments", f"{name}.json")
 
 
 def load(name):
@@ -30,74 +30,79 @@ def load(name):
         return json.load(f)
 
 
-def save(state):
-    os.makedirs(ROOT, exist_ok=True)
-    with open(path(state["name"]), "w") as f:
-        json.dump(state, f, indent=2)
+def save(st):
+    os.makedirs(os.path.dirname(path(st["name"])), exist_ok=True)
+    with open(path(st["name"]), "w") as f:
+        json.dump(st, f, indent=2)
 
 
 def log(name, msg):
-    os.makedirs(".flagsmith", exist_ok=True)
-    with open(".flagsmith/journal.log", "a") as f:
+    os.makedirs(ROOT, exist_ok=True)
+    with open(os.path.join(ROOT, "journal.log"), "a") as f:
         f.write(f"{now()} [{name}] {msg}\n")
 
 
-def out(obj, code=0):
-    print(json.dumps(obj, separators=(",", ":")))
-    sys.exit(code)
+class StateError(Exception):
+    pass
 
 
-def next_stage(stage):
-    i = STAGES.index(stage)
-    return STAGES[min(i + 1, len(STAGES) - 1)]
-
-
-def main(argv):
-    if len(argv) < 3:
-        out({"error": __doc__.strip()}, 2)
-    cmd, name = argv[1], argv[2]
+def init(name, plan):
     st = load(name)
+    if st and st.get("locked"):
+        raise StateError("plan is locked; it cannot change after launch")
+    st = {"name": name, "stage": "preflight", "created": now(), "locked": False,
+          "plan": plan, "data": {}, "history": [{"at": now(), "stage": "plan"}], "tokens": {}}
+    save(st); log(name, f"plan written: {json.dumps(plan, separators=(',', ':'))}")
+    return st
 
-    if cmd == "status":
-        if not st:
-            out({"name": name, "stage": "plan", "next": "run scripts/plan.py"})
-        out({"name": name, "stage": st["stage"], "locked": st.get("locked", False),
-             "plan": st.get("plan", {}), "last": st.get("history", [])[-1:]})
 
-    if cmd == "init":
-        if st and st.get("locked"):
-            out({"error": "plan is locked; it cannot change after launch"}, 1)
-        st = {"name": name, "stage": "preflight", "created": now(), "locked": False,
-              "plan": json.loads(argv[3]), "history": [], "tokens": {}}
-        st["history"].append({"at": now(), "stage": "plan", "ok": True})
-        save(st); log(name, "plan written")
-        out({"ok": True, "stage": st["stage"]})
+def update(name, stage, extra):
+    """Store stage data without moving on (e.g. rollout steps)."""
+    st = load(name)
+    st["data"].setdefault(stage, {}).update(extra)
+    save(st)
+    return st
 
+
+def advance(name, stage, extra=None):
+    st = load(name)
     if not st:
-        out({"error": f"no experiment '{name}'; run plan.py first"}, 1)
+        raise StateError(f"no experiment '{name}'; run plan.py first")
+    if st["stage"] != stage:
+        raise StateError(f"current stage is {st['stage']}, not {stage}")
+    st["data"].setdefault(stage, {}).update(extra or {})
+    if stage == "launch":
+        st["locked"] = True
+    st["history"].append({"at": now(), "stage": stage})
+    st["stage"] = STAGES[STAGES.index(stage) + 1]
+    save(st); log(name, f"{stage} done")
+    return st
 
-    if cmd == "advance":
-        done = argv[3]
-        if done != st["stage"]:
-            out({"error": f"current stage is {st['stage']}, not {done}"}, 1)
-        extra = json.loads(argv[4]) if len(argv) > 4 else {}
-        st.setdefault("data", {})[done] = extra
-        if done == "launch":
-            st["locked"] = True
-        st["history"].append({"at": now(), "stage": done, "ok": True})
-        st["stage"] = next_stage(done)
-        save(st); log(name, f"{done} done")
-        out({"ok": True, "stage": st["stage"]})
 
-    if cmd == "tokens":
-        st["tokens"][argv[3]] = int(argv[4]); save(st)
-        out({"ok": True, "total_tokens": sum(st["tokens"].values())})
-
-    if cmd == "log":
-        log(name, " ".join(argv[3:])); out({"ok": True})
-
-    out({"error": f"unknown command {cmd}"}, 2)
+def _out(obj, code=0):
+    print(json.dumps(obj, separators=(",", ":"))); sys.exit(code)
 
 
 if __name__ == "__main__":
-    main(sys.argv)
+    if len(sys.argv) < 3:
+        _out({"error": __doc__.strip()}, 2)
+    cmd, name = sys.argv[1], sys.argv[2]
+    st = load(name)
+    if cmd == "status":
+        if not st:
+            _out({"name": name, "stage": "plan", "next": "run scripts/plan.py"})
+        _out({"name": name, "stage": st["stage"], "locked": st["locked"], "plan": st["plan"],
+              "data": {k: v for k, v in st["data"].items() if k in ("preflight", "launch", "rollout")},
+              "tokens": sum(st["tokens"].values())})
+    if not st:
+        _out({"error": f"no experiment '{name}'"}, 1)
+    if cmd == "tokens":
+        st["tokens"][sys.argv[3]] = int(sys.argv[4]); save(st)
+        _out({"ok": True, "total_tokens": sum(st["tokens"].values())})
+    if cmd == "log":
+        log(name, " ".join(sys.argv[3:])); _out({"ok": True})
+    if cmd == "reset":
+        if st["locked"]:
+            _out({"error": "launched experiments cannot be reset; use rollback"}, 1)
+        os.remove(path(name)); log(name, "reset"); _out({"ok": True})
+    _out({"error": f"unknown command {cmd}"}, 2)
