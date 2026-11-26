@@ -50,10 +50,13 @@ for i in range(a.users):
     ts = int(time.time() * 1000)
     seen[v] = seen.get(v, 0) + 1
     batch.append({"event": "$flag_exposure", "feature_name": a.flag, "identifier": uid, "timestamp": ts, "value": v})
-    if rnd.random() < rates.get(v, 0):
+    converted = rnd.random() < rates.get(v, 0)
+    if converted:
         conv[v] = conv.get(v, 0) + 1
         batch.append({"event": a.event, "identifier": uid, "timestamp": ts + 1000})
-    if a.guardrail and rnd.random() < grates.get(v, 0):
+    # a bounce is leaving WITHOUT ordering, so only non-converters can bounce
+    # --guardrail-rate is the bounce rate among visitors who did not convert
+    if a.guardrail and not converted and rnd.random() < grates.get(v, 0):
         batch.append({"event": a.guardrail, "identifier": uid, "timestamp": ts + 2000})
     if len(batch) >= 400:
         req(a.events_url, {"events": batch}); batch = []

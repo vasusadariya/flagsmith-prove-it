@@ -31,7 +31,9 @@ def evaluate(name, refresh=True):
                 refreshed = refreshed or what == "results"
             except RuntimeError:
                 pass  # throttled (max once per 5 min) or final
-    res = fs.api(base + "results/").get("results") or {}
+    raw = fs.api(base + "results/")
+    # the CLI may return {"results": {...}} or the object itself; accept both
+    res = raw.get("results") if isinstance(raw.get("results"), dict) else raw
     payload, as_of = res.get("payload"), res.get("as_of")
     req, err = res.get("refresh_requested_at"), res.get("last_error_at")
     if err and (not as_of or err > as_of):
@@ -39,7 +41,8 @@ def evaluate(name, refresh=True):
     if req and (not as_of or req > as_of):
         return {"verdict": "wait", "why": f"Flagsmith is computing results (requested {req}); check again in ~2 min. Last results: {as_of or 'none'}"}
     if not payload:
-        return {"verdict": "wait", "why": "no results yet: send traffic, then check again (refresh runs at most every 5 min)"}
+        return {"verdict": "wait", "why": "no results yet: send traffic, then check again (refresh runs at most every 5 min)",
+                "response_keys": list(raw)[:8]}
 
     srm_p = payload.get("srm_p_value")
     if srm_p is not None and srm_p < SRM_P:
