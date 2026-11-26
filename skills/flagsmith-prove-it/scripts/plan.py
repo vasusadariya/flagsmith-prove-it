@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Stage 1: write and pre-register the experiment plan.
+
+plan.py <name> --flag <feature> --metric <event> [--guardrail <event>]
+        --baseline <rate> --mde <absolute lift> [--hypothesis "..."]
+        [--split 0.5,0.5] [--traffic 1.0] [--daily <visitors/day>] [--env <name>]
+"""
+import argparse, json, math, os, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from stats import sample_size  # noqa: E402
+
+p = argparse.ArgumentParser()
+p.add_argument("name"); p.add_argument("--flag", required=True)
+p.add_argument("--metric", required=True); p.add_argument("--guardrail")
+p.add_argument("--baseline", type=float, required=True); p.add_argument("--mde", type=float, required=True)
+p.add_argument("--hypothesis", default=""); p.add_argument("--split", default="0.5,0.5")
+p.add_argument("--traffic", type=float, default=1.0); p.add_argument("--daily", type=int)
+p.add_argument("--env", default="")
+a = p.parse_args()
+
+split = [float(x) for x in a.split.split(",")]
+if abs(sum(split) - 1) > 1e-6:
+    print(json.dumps({"error": "split must sum to 1"})); sys.exit(1)
+
+per_variant = sample_size(a.baseline, a.mde)
+plan = {
+    "flag": a.flag, "env": a.env, "hypothesis": a.hypothesis,
+    "metric": a.metric, "guardrail": a.guardrail,
+    "baseline": a.baseline, "mde": a.mde, "split": split, "traffic": a.traffic,
+    "min_per_variant": per_variant, "min_total": per_variant * len(split),
+    "stop_rule": "decide only after min_per_variant users in every variant",
+    "win_threshold": 0.95,
+}
+if a.daily:
+    plan["est_days"] = math.ceil(plan["min_total"] / (a.daily * a.traffic))
+
+r = subprocess.run([sys.executable, os.path.join(HERE, "state.py"), "init", a.name, json.dumps(plan)],
+                   capture_output=True, text=True)
+if r.returncode:
+    print(r.stdout.strip()); sys.exit(1)
+print(json.dumps({"ok": True, "plan": plan}, separators=(",", ":")))

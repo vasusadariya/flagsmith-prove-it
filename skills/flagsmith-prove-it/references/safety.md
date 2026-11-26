@@ -1,0 +1,10 @@
+# Safety rules
+
+- Every changing script supports `--dry-run`, which prints the exact commands and changes nothing.
+- `launch.sh` writes `.flagsmith/rollback/<name>.sh` before the first change. Every stage prints it.
+- Kill switch: `flagsmith flag disable <flag>` turns the feature off for everyone.
+- Production: an environment whose name contains `prod` needs the user to type the environment name.
+- Rollout steps: 10% → 50% → 100%. After each step run `flagsmith eval <flag> --test` and the watch check.
+  Any failure: run the rollback script, log to `.flagsmith/journal.log`, stop.
+- Never delete a feature. Archive it (`flagsmith feature update <flag> --archive`) after the cleanup PR merges.
+- Never change the locked plan after launch.
