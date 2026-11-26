@@ -1,3 +1,4 @@
+- Gates are enforced in code: `launch.py`, `rollout.py` and `cleanup.py pr|archive` refuse to run until `state.py approve <name> <gate>` records the user's yes. Launch approval also requires the dry run to have been shown. Every approval is logged to the journal.
 # Safety rules
 
 - Every changing script supports `--dry-run`, which prints the exact commands and changes nothing.

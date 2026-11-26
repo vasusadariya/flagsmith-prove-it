@@ -17,7 +17,7 @@ p.add_argument("name"); p.add_argument("--flag", required=True)
 p.add_argument("--metric", required=True); p.add_argument("--guardrail")
 p.add_argument("--guardrail-direction", choices=["up", "down"], default="down", help="which way is better for the guardrail")
 p.add_argument("--baseline", type=float, required=True); p.add_argument("--mde", type=float, required=True)
-p.add_argument("--hypothesis", default=""); p.add_argument("--split", default="0.5,0.5")
+p.add_argument("--hypothesis", required=True, help='"Changing X will raise <metric> because Y"'); p.add_argument("--split", default="0.5,0.5")
 p.add_argument("--traffic", type=float, default=1.0); p.add_argument("--daily", type=int)
 p.add_argument("--env", default="")
 a = p.parse_args()
@@ -42,4 +42,6 @@ try:
     state.init(a.name, plan)
 except state.StateError as e:
     print(json.dumps({"error": str(e)})); sys.exit(1)
-print(json.dumps({"ok": True, "plan": plan}, separators=(",", ":")))
+print(json.dumps({"ok": True, "plan": plan,
+                  "next": f"GATE: show this plan to the user and wait. Only after they say yes: state.py approve {a.name} plan"},
+                 separators=(",", ":")))

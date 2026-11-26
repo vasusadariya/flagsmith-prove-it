@@ -6,6 +6,7 @@ Usage:
   state.py tokens <name> <stage> <count>
   state.py log <name> <message>
   state.py reset <name>                 # only before launch
+  state.py approve <name> <gate>        # ONLY after the user said yes: plan | launch | rollout | pr | archive
 Other scripts import load/save/init/advance/log.
 """
 import json, os, sys, datetime
@@ -50,8 +51,8 @@ def init(name, plan):
     st = load(name)
     if st and st.get("locked"):
         raise StateError("plan is locked; it cannot change after launch")
-    st = {"name": name, "stage": "preflight", "created": now(), "locked": False,
-          "plan": plan, "data": {}, "history": [{"at": now(), "stage": "plan"}], "tokens": {}}
+    st = {"name": name, "stage": "plan", "created": now(), "locked": False,
+          "plan": plan, "data": {}, "approvals": {}, "history": [], "tokens": {}}
     save(st); log(name, f"plan written: {json.dumps(plan, separators=(',', ':'))}")
     return st
 
@@ -79,6 +80,36 @@ def advance(name, stage, extra=None):
     return st
 
 
+GATES = {"plan": "plan", "launch": "launch", "rollout": "rollout", "pr": "cleanup", "archive": "cleanup"}
+
+
+def gate_key(st, gate):
+    if gate == "rollout":
+        return f"rollout-{st['data'].get('rollout', {}).get('steps_done', 0) + 1}"
+    return gate
+
+
+def approve(name, gate):
+    st = load(name)
+    if gate not in GATES:
+        raise StateError(f"unknown gate {gate}; use one of {list(GATES)}")
+    if st["stage"] != GATES[gate]:
+        raise StateError(f"gate '{gate}' belongs to stage {GATES[gate]}, current stage is {st['stage']}")
+    if gate == "launch" and not st["data"].get("launch", {}).get("dry_run_shown"):
+        raise StateError("show the user `launch.py --dry-run` before approving launch")
+    key = gate_key(st, gate)
+    st.setdefault("approvals", {})[key] = now()
+    save(st); log(name, f"user approved {key}")
+    if gate == "plan":
+        st = advance(name, "plan")
+    return key, st
+
+
+def approved(name, gate):
+    st = load(name)
+    return gate_key(st, gate) in st.get("approvals", {})
+
+
 def _out(obj, code=0):
     print(json.dumps(obj, separators=(",", ":"))); sys.exit(code)
 
@@ -92,6 +123,7 @@ if __name__ == "__main__":
         if not st:
             _out({"name": name, "stage": "plan", "next": "run scripts/plan.py"})
         _out({"name": name, "stage": st["stage"], "locked": st["locked"], "plan": st["plan"],
+              "approvals": list(st.get("approvals", {})),
               "data": {k: v for k, v in st["data"].items() if k in ("preflight", "launch", "rollout")},
               "tokens": sum(st["tokens"].values())})
     if not st:
@@ -99,6 +131,12 @@ if __name__ == "__main__":
     if cmd == "tokens":
         st["tokens"][sys.argv[3]] = int(sys.argv[4]); save(st)
         _out({"ok": True, "total_tokens": sum(st["tokens"].values())})
+    if cmd == "approve":
+        try:
+            key, st = approve(name, sys.argv[3])
+        except (StateError, IndexError) as e:
+            _out({"ok": False, "error": str(e)}, 1)
+        _out({"ok": True, "approved": key, "stage": st["stage"]})
     if cmd == "log":
         log(name, " ".join(sys.argv[3:])); _out({"ok": True})
     if cmd == "reset":

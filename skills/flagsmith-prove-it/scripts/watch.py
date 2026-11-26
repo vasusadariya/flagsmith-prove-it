@@ -87,5 +87,5 @@ if __name__ == "__main__":
     state.update(name, "watch", {"last": res})
     if res["verdict"] in ("winner", "loser", "inconclusive"):
         state.advance(name, "watch", {"decision": res["decision"], "verdict": res["verdict"]})
-        res["next"] = f"GATE: ask the user to approve shipping '{res['decision']}', then rollout.py"
+        res["next"] = f"GATE: explain the result, ask to ship '{res['decision']}'. Only after yes: state.py approve {name} rollout, then rollout.py {name}"
     fs.emit({"ok": True, **res})

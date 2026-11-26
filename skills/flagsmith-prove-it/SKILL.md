@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires the Flagsmith CLI (flagsmith) logged in and bound with `flagsmith init`, plus git, python3, and gh for the cleanup PR.
 metadata:
   author: vasusadariya
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Flagsmith Prove It
@@ -19,7 +19,9 @@ Scripts live in `scripts/` next to this file. Run them from the user's repo root
 1. Start every time with `python3 $S/state.py status <name>`. Never guess the stage.
 2. Use the scripts, not raw `flagsmith` calls. Never paste raw API responses into the chat.
 3. Anything that changes Flagsmith: run with `--dry-run` first, show the user `would_run`, wait for yes.
-4. GATE = stop and ask the user. Silence is not yes.
+4. GATE = end your turn and ask the user. Silence is not yes. The scripts enforce gates: after the user says yes
+   in a NEW message, record it with `python3 $S/state.py approve <name> <gate>` (gates: plan, launch, rollout, pr, archive).
+   Never run `approve` in the same turn you asked the question. Each rollout step needs its own approval.
 5. If the result has `"prod": true`, the user must type the environment name; pass it as `--confirm-env`.
 6. The plan is locked at launch. Never change the metric, split or sample size afterwards.
 7. On any failure: show `error`/`fix`, offer the `rollback` script, stop. Do not improvise fixes on production.
@@ -28,7 +30,7 @@ Scripts live in `scripts/` next to this file. Run them from the user's repo root
 1. **plan** (GATE). Read `git diff --stat` and only the files you need. Write a one-line hypothesis:
    "Changing X will raise <metric> because Y." Ask for the baseline rate and the smallest lift worth detecting if unknown.
    `python3 $S/plan.py <name> --flag <flag> --metric <event> [--guardrail <event> --guardrail-direction down] --baseline 0.3 --mde 0.05 --hypothesis "..." [--daily <visitors/day>]`
-   Show `min_per_variant` and `est_days`. If it is too long, suggest a bigger change or an earlier metric.
+   Show `min_per_variant` and `est_days`. If it is too long, suggest a bigger change or an earlier metric. GATE.
 2. **preflight**. `python3 $S/preflight.py <name>`. On `ok:false`, tell the user the `fix` and stop.
 3. **launch** (GATE). `python3 $S/launch.py <name> --dry-run`, show it, then run without `--dry-run`.
    It writes the rollback script before any change. Then wrap the code path in the flag ([references/sdk.md](references/sdk.md)).
