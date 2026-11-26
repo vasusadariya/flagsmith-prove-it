@@ -23,14 +23,23 @@ def evaluate(name, refresh=True):
     plan, pre, launch = st["plan"], st["data"]["preflight"], st["data"]["launch"]
     key, exp_id = pre["env_key"], launch["experiment_id"]
     base = fs.env_path(key, f"experiments/{exp_id}/")
+    refreshed = False
     if refresh:
-        try:
-            fs.api(base + "results/refresh/", "POST", {})
-        except RuntimeError:
-            pass  # throttled (5 min) or final: read the last computed results
-    payload = (fs.api(base + "results/").get("results") or {}).get("payload")
+        for what in ("exposures", "results"):
+            try:
+                fs.api(base + f"{what}/refresh/", "POST", {})  # async: Flagsmith answers 202 and computes in the background
+                refreshed = refreshed or what == "results"
+            except RuntimeError:
+                pass  # throttled (max once per 5 min) or final
+    res = fs.api(base + "results/").get("results") or {}
+    payload, as_of = res.get("payload"), res.get("as_of")
+    req, err = res.get("refresh_requested_at"), res.get("last_error_at")
+    if err and (not as_of or err > as_of):
+        return {"verdict": "wait", "why": f"Flagsmith failed computing results at {err}; it will retry on the next refresh (5 min)", "as_of": as_of}
+    if req and (not as_of or req > as_of):
+        return {"verdict": "wait", "why": f"Flagsmith is computing results (requested {req}); check again in ~2 min. Last results: {as_of or 'none'}"}
     if not payload:
-        return {"verdict": "wait", "why": "results not computed yet (needs events; refresh at most every 5 min)"}
+        return {"verdict": "wait", "why": "no results yet: send traffic, then check again (refresh runs at most every 5 min)"}
 
     srm_p = payload.get("srm_p_value")
     if srm_p is not None and srm_p < SRM_P:
@@ -44,7 +53,7 @@ def evaluate(name, refresh=True):
     n_c, n_t = int(c.get("n", 0)), int(t.get("n", 0))
     inf = (prim.get("inference") or {}).get("treatment") or {}
     ctw = inf.get("chance_to_win")
-    out = {"users": {"control": n_c, "treatment": n_t}, "need_per_variant": plan["min_per_variant"],
+    out = {"as_of": as_of, "users": {"control": n_c, "treatment": n_t}, "need_per_variant": plan["min_per_variant"],
            "rate": {"control": round(c.get("sum", 0) / n_c, 4) if n_c else None,
                     "treatment": round(t.get("sum", 0) / n_t, 4) if n_t else None},
            "chance_to_win": ctw, "lift": inf.get("lift"), "ci": [inf.get("ci_low"), inf.get("ci_high")], "srm_p": srm_p}
