@@ -16,7 +16,8 @@ Scripts live in `scripts/` next to this file. Run them from the user's repo root
 `python3 <this skill's folder>/scripts/<script>.py` (below, `$S` = that scripts folder). Each prints one line of JSON. Read only that.
 
 ## Rules
-1. Start every time with `python3 $S/state.py status <name>`. Never guess the stage.
+1. Before EVERY reply about the experiment, run `python3 $S/state.py status <name>` and follow its `next`.
+   The state file is the only truth: never answer from earlier messages in the chat, they go stale.
 2. Use the scripts, not raw `flagsmith` calls. Never paste raw API responses into the chat.
 3. Anything that changes Flagsmith: run with `--dry-run` first, show the user `would_run`, wait for yes.
 4. GATE = end your turn and ask the user. Silence is not yes. The scripts enforce gates: after the user says yes

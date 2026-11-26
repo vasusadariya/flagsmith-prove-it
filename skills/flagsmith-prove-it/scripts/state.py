@@ -132,10 +132,24 @@ if __name__ == "__main__":
     if cmd == "status":
         if not st:
             _out({"name": name, "stage": "plan", "next": "run scripts/plan.py"})
-        _out({"name": name, "stage": st["stage"], "locked": st["locked"], "plan": st["plan"],
-              "approvals": list(st.get("approvals", {})),
-              "data": {k: v for k, v in st["data"].items() if k in ("preflight", "launch", "rollout")},
-              "tokens": sum(st["tokens"].values())})
+        d = st["data"]
+        w = d.get("watch", {})
+        stage = st["stage"]
+        nxt = {
+            "plan": f"GATE: show the plan and ask. After an explicit yes: state.py approve {name} plan --user-said \"<reply>\"",
+            "preflight": f"run preflight.py {name}",
+            "launch": f"launch.py {name} --dry-run, show it and ask (GATE)",
+            "watch": f"run watch.py {name}",
+            "rollout": f"GATE: explain the verdict below, ask to ship '{w.get('decision')}'. After yes: approve rollout, then rollout.py {name}",
+            "cleanup": f"cleanup.py {name} refs, edit code, show diff, ask (GATE pr)",
+            "done": "nothing left: report the summary",
+        }[stage]
+        _out({"name": name, "stage": stage, "next": nxt,
+              "decision": w.get("decision"), "verdict": w.get("verdict"),
+              "last_result": {k: w.get("last", {}).get(k) for k in ("why", "rate", "chance_to_win", "lift", "guardrail_chance_ok", "users")} if w.get("last") else None,
+              "rollout_steps_done": d.get("rollout", {}).get("steps_done", 0),
+              "experiment_id": d.get("launch", {}).get("experiment_id"), "flag": st["plan"]["flag"],
+              "approvals": list(st.get("approvals", {})), "tokens": sum(st["tokens"].values())})
     if not st:
         _out({"error": f"no experiment '{name}'"}, 1)
     if cmd == "tokens":
