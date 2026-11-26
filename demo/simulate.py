@@ -8,27 +8,31 @@ FLAGSMITH_ENVIRONMENT=<client key> python3 demo/simulate.py --flag new_checkout 
     --event checkout_click --users 900 --rate control=0.30 --rate treatment=0.40 \
     [--guardrail bounce --guardrail-rate control=0.5 --guardrail-rate treatment=0.5]
 """
-import argparse, json, os, random, time, urllib.request, uuid
+import argparse, json, os, random, time, urllib.error, urllib.request, uuid
 
 p = argparse.ArgumentParser()
 p.add_argument("--flag", required=True); p.add_argument("--event", required=True)
 p.add_argument("--users", type=int, default=900); p.add_argument("--rate", action="append", default=[])
 p.add_argument("--guardrail"); p.add_argument("--guardrail-rate", action="append", default=[])
 p.add_argument("--sdk-url", default=os.environ.get("FLAGSMITH_SDK_URL", "https://edge.api.flagsmith.com/api/v1/"))
-p.add_argument("--events-url", default=os.environ.get("FLAGSMITH_EVENTS_URL", "https://api.flagsmith.com/api/v1/events/"))
+p.add_argument("--events-url", default=os.environ.get("FLAGSMITH_EVENTS_URL", "https://events.api.flagsmith.com/v1/events"))
 p.add_argument("--seed", type=int, default=42); p.add_argument("--prefix", default="sim")
 a = p.parse_args()
 KEY = os.environ["FLAGSMITH_ENVIRONMENT"]
 rates = {k: float(v) for k, v in (r.split("=") for r in a.rate)}
 grates = {k: float(v) for k, v in (r.split("=") for r in a.guardrail_rate)}
 rnd = random.Random(a.seed)
-H = {"X-Environment-Key": KEY, "Content-Type": "application/json"}
+H = {"X-Environment-Key": KEY, "Content-Type": "application/json; charset=utf-8",
+     "Flagsmith-SDK-User-Agent": "prove-it-simulator/0.2"}
 
 
 def req(url, body=None):
     data = json.dumps(body).encode() if body is not None else None
-    with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=H), timeout=20) as r:
-        return json.loads(r.read() or b"{}")
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=H), timeout=20) as r:
+            return json.loads(r.read() or b"{}")
+    except urllib.error.HTTPError as e:
+        raise SystemExit(f"HTTP {e.code} from {url}: {e.read()[:300].decode(errors='replace')}")
 
 
 def variant_of(uid):

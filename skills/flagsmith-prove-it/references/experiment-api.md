@@ -20,5 +20,5 @@ Results payload: `srm_p_value`, `metrics[].variants.{control,treatment}.{n,sum}`
 `metrics[].inference.treatment.{lift, ci_low, ci_high, chance_to_win}`.
 Flagsmith shows results only after 50 users and 5 conversions per variant.
 
-Events: `POST /api/v1/events/` with header `X-Environment-Key`, body `{events: [{event, identifier, timestamp(ms), feature_name?, value?}]}`.
+Events (Flagsmith Cloud): `POST https://events.api.flagsmith.com/v1/events` with header `X-Environment-Key` (self-hosted: `<api>/api/v1/events/`), body `{events: [{event, identifier, timestamp(ms), feature_name?, value?}]}`.
 Exposure events are named `$flag_exposure` and carry `feature_name` and the variant as `value`.
