@@ -28,7 +28,9 @@ def git(*args, mutate=False):
         fs.PLANNED.append("git " + " ".join(args)); return ""
     r = subprocess.run(["git", *args], capture_output=True, text=True)
     if r.returncode and mutate:
-        fs.emit({"ok": False, "error": f"git {args[0]} failed: {r.stderr.strip()[:200]}"}, 1)
+        hint = " (.git is read-only: an agent sandbox may block git writes; rerun this step with permission or in your terminal)" \
+            if "lock" in r.stderr or "Operation not permitted" in r.stderr or "Read-only" in r.stderr else ""
+        fs.emit({"ok": False, "error": f"git {args[0]} failed: {r.stderr.strip()[:200]}{hint}"}, 1)
     return r.stdout.strip()
 
 
@@ -73,6 +75,9 @@ if a.action == "pr":
 Plan was pre-registered and locked at launch. Full trail: `.flagsmith/journal.log`.
 """
     branch = f"prove-it/remove-{flag}"
+    base = git("rev-parse", "--abbrev-ref", "HEAD") or "main"
+    if base == branch:
+        fs.emit({"ok": False, "error": f"already on {branch}; switch back to the base branch first"}, 1)
     if not a.dry_run:
         os.makedirs("docs/experiments", exist_ok=True)
         with open(f"docs/experiments/{a.name}.md", "w") as f:
@@ -84,13 +89,17 @@ Plan was pre-registered and locked at launch. Full trail: `.flagsmith/journal.lo
     git("push", "-u", "origin", branch, mutate=True)
     title = f"Remove flag {flag}: {decision} won"
     if a.dry_run:
-        fs.PLANNED.append(f"gh pr create --title '{title}' --body-file docs/experiments/{a.name}.md")
+        fs.PLANNED.append(f"gh pr create --base {base} --head {branch} --title '{title}' --body-file docs/experiments/{a.name}.md")
         url = None
     else:
-        r = subprocess.run(["gh", "pr", "create", "--title", title, "--body-file", f"docs/experiments/{a.name}.md"],
-                           capture_output=True, text=True)
-        url = r.stdout.strip() if r.returncode == 0 else None
-        state.update(a.name, "cleanup", {"pr": url, "branch": branch})
+        r = subprocess.run(["gh", "pr", "create", "--base", base, "--head", branch, "--title", title,
+                            "--body-file", f"docs/experiments/{a.name}.md"], capture_output=True, text=True)
+        url = r.stdout.strip().splitlines()[-1] if r.returncode == 0 and r.stdout.strip() else None
+        state.update(a.name, "cleanup", {"pr": url, "branch": branch, "base": base})
+        git("checkout", base, mutate=True)
+        if not url:
+            fs.emit({"ok": False, "error": f"branch {branch} pushed, but gh pr create failed: {(r.stderr or r.stdout).strip()[:300]}",
+                     "fix": f"gh pr create --base {base} --head {branch} --title '{title}' --body-file docs/experiments/{a.name}.md"}, 1)
     fs.emit({"ok": True, "pr": url, "branch": branch, "next": f"after the PR merges and the user pulls: GATE, then state.py approve {a.name} archive --user-said \"<their reply>\" and cleanup.py {a.name} archive"})
 
 if a.action == "archive":
