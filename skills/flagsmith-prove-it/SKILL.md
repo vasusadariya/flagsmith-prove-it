@@ -12,10 +12,11 @@ metadata:
 
 Take one code change from "is it better?" to "winner shipped, flag removed".
 It is a state machine: on every invocation read the state and do ONLY the next stage.
-All scripts are in `scripts/`, run from the user's repo root, and print one line of JSON. Read only that.
+Scripts live in `scripts/` next to this file. Run them from the user's repo root as
+`python3 <this skill's folder>/scripts/<script>.py` (below, `$S` = that scripts folder). Each prints one line of JSON. Read only that.
 
 ## Rules
-1. Start every time with `python3 scripts/state.py status <name>`. Never guess the stage.
+1. Start every time with `python3 $S/state.py status <name>`. Never guess the stage.
 2. Use the scripts, not raw `flagsmith` calls. Never paste raw API responses into the chat.
 3. Anything that changes Flagsmith: run with `--dry-run` first, show the user `would_run`, wait for yes.
 4. GATE = stop and ask the user. Silence is not yes.
@@ -26,22 +27,22 @@ All scripts are in `scripts/`, run from the user's repo root, and print one line
 ## Stages
 1. **plan** (GATE). Read `git diff --stat` and only the files you need. Write a one-line hypothesis:
    "Changing X will raise <metric> because Y." Ask for the baseline rate and the smallest lift worth detecting if unknown.
-   `python3 scripts/plan.py <name> --flag <flag> --metric <event> [--guardrail <event> --guardrail-direction down] --baseline 0.3 --mde 0.05 --hypothesis "..." [--daily <visitors/day>]`
+   `python3 $S/plan.py <name> --flag <flag> --metric <event> [--guardrail <event> --guardrail-direction down] --baseline 0.3 --mde 0.05 --hypothesis "..." [--daily <visitors/day>]`
    Show `min_per_variant` and `est_days`. If it is too long, suggest a bigger change or an earlier metric.
-2. **preflight**. `python3 scripts/preflight.py <name>`. On `ok:false`, tell the user the `fix` and stop.
-3. **launch** (GATE). `python3 scripts/launch.py <name> --dry-run`, show it, then run without `--dry-run`.
+2. **preflight**. `python3 $S/preflight.py <name>`. On `ok:false`, tell the user the `fix` and stop.
+3. **launch** (GATE). `python3 $S/launch.py <name> --dry-run`, show it, then run without `--dry-run`.
    It writes the rollback script before any change. Then wrap the code path in the flag ([references/sdk.md](references/sdk.md)).
-4. **watch**. `python3 scripts/watch.py <name>`. One verdict:
+4. **watch**. `python3 $S/watch.py <name>`. One verdict:
    `wait` (say how much sample is in, do nothing else) · `broken` (split mismatch: explain, offer rollback) ·
    `winner` / `loser` / `inconclusive` (explain in plain words; the state moves to rollout). Details: [references/stats.md](references/stats.md).
-5. **rollout** (GATE every step). `python3 scripts/rollout.py <name> [--health-cmd "<check>"]`, once per approved step.
+5. **rollout** (GATE every step). `python3 $S/rollout.py <name> [--health-cmd "<check>"]`, once per approved step.
    Treatment: 50% → 75% → 100%. Control: one step. A failed health check rolls back automatically.
-6. **cleanup** (GATE). `python3 scripts/cleanup.py <name> refs`, edit each ref (keep the shipped branch, delete the other
-   and the flag check), then `cleanup.py <name> pr`. After the PR merges: `cleanup.py <name> archive`.
+6. **cleanup** (GATE). `python3 $S/cleanup.py <name> refs`, edit each ref (keep the shipped branch, delete the other
+   and the flag check), then `python3 $S/cleanup.py <name> pr`. After the PR merges: `python3 $S/cleanup.py <name> archive` (it refuses while code still reads the flag).
 
 ## Replies
 At most 5 lines per stage: what happened, the key numbers, what is next, what needs the user's yes.
-When the token count for a stage is known, record it: `python3 scripts/state.py tokens <name> <stage> <count>`.
+When the token count for a stage is known, record it: `python3 $S/state.py tokens <name> <stage> <count>`.
 
 ## References (load only when needed)
 - [references/safety.md](references/safety.md): gates, production, rollback

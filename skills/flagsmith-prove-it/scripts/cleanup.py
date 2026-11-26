@@ -39,7 +39,11 @@ def refs():
 
 if a.action == "refs":
     r = refs()
-    fs.emit({"ok": True, "keep": decision, "remove": "control" if decision == "treatment" else "treatment",
+    try:
+        flagsmith_refs = fs.cli("flag", "get", flag).get("code_references")
+    except RuntimeError:
+        flagsmith_refs = None
+    fs.emit({"ok": True, "flagsmith_code_references": flagsmith_refs, "keep": decision, "remove": "control" if decision == "treatment" else "treatment",
              "refs": r[:25], "more": max(0, len(r) - 25),
              "next": "edit each ref: keep the shipped branch, delete the other and the flag check; then cleanup.py pr"})
 
@@ -71,7 +75,8 @@ Plan was pre-registered and locked at launch. Full trail: `.flagsmith/journal.lo
         with open(f"docs/experiments/{a.name}.md", "w") as f:
             f.write(report)
     git("checkout", "-b", branch, mutate=True)
-    git("add", "-A", mutate=True)
+    git("add", "-u", mutate=True)
+    git("add", f"docs/experiments/{a.name}.md", mutate=True)
     git("commit", "-m", f"chore: remove flag {flag} after experiment ({decision} shipped)", mutate=True)
     git("push", "-u", "origin", branch, mutate=True)
     title = f"Remove flag {flag}: {decision} won"
@@ -86,6 +91,9 @@ Plan was pre-registered and locked at launch. Full trail: `.flagsmith/journal.lo
     fs.emit({"ok": True, "pr": url, "branch": branch, "next": "after the PR merges: GATE, then cleanup.py archive"})
 
 if a.action == "archive":
+    r = refs()
+    if r:
+        fs.emit({"ok": False, "error": "code on this branch still reads the flag: merge the cleanup PR and pull first", "refs": r[:10]}, 1)
     fs.cli("feature", "update", flag, "--archive", mutate=True)
     if not a.dry_run:
         state.advance(a.name, "cleanup", {"archived": True})
