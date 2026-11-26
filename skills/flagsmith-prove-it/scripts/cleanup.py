@@ -48,7 +48,7 @@ if a.action == "refs":
              "next": "edit each ref: keep the shipped branch, delete the other and the flag check; then cleanup.py pr"})
 
 if a.action in ("pr", "archive") and not a.dry_run and not state.approved(a.name, a.action):
-    fs.emit({"ok": False, "error": f"not approved: show the user the change, wait for yes, then `state.py approve {a.name} {a.action}`"}, 1)
+    fs.emit({"ok": False, "error": f"not approved: show the user the change, wait for yes, then `state.py approve {a.name} {a.action} --user-said \"<their reply>\"`"}, 1)
 
 if a.action == "pr":
     r = refs()
@@ -91,7 +91,7 @@ Plan was pre-registered and locked at launch. Full trail: `.flagsmith/journal.lo
                            capture_output=True, text=True)
         url = r.stdout.strip() if r.returncode == 0 else None
         state.update(a.name, "cleanup", {"pr": url, "branch": branch})
-    fs.emit({"ok": True, "pr": url, "branch": branch, "next": f"after the PR merges and the user pulls: GATE, then state.py approve {a.name} archive and cleanup.py {a.name} archive"})
+    fs.emit({"ok": True, "pr": url, "branch": branch, "next": f"after the PR merges and the user pulls: GATE, then state.py approve {a.name} archive --user-said \"<their reply>\" and cleanup.py {a.name} archive"})
 
 if a.action == "archive":
     r = refs()

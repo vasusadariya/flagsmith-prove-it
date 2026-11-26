@@ -27,7 +27,7 @@ def _run(argv, stdin=None, mutate=False):
     try:
         return json.loads(out) if out else {}
     except json.JSONDecodeError:
-        return {"raw": out[:300]}
+        raise RuntimeError(f"`{' '.join(argv[:3])}` did not return JSON (network blocked by a sandbox?): {out[:200]}")
 
 
 def cli(*args, mutate=False):
@@ -66,3 +66,14 @@ def emit(obj, code=0):
         obj = {"dry_run": True, "would_run": PLANNED, **obj}
     print(json.dumps(obj, separators=(",", ":")))
     sys.exit(code)
+
+
+def _json_errors(exc_type, exc, tb):
+    """Any uncaught CLI/API failure becomes one line of JSON instead of a traceback (saves agent tokens)."""
+    if issubclass(exc_type, RuntimeError):
+        print(json.dumps({"ok": False, "error": str(exc)[:400]}, separators=(",", ":")))
+        sys.exit(1)
+    sys.__excepthook__(exc_type, exc, tb)
+
+
+sys.excepthook = _json_errors

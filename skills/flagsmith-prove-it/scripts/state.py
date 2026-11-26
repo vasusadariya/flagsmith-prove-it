@@ -6,10 +6,11 @@ Usage:
   state.py tokens <name> <stage> <count>
   state.py log <name> <message>
   state.py reset <name>                 # only before launch
-  state.py approve <name> <gate>        # ONLY after the user said yes: plan | launch | rollout | pr | archive
+  state.py approve <name> <gate> --user-said "<user's exact reply>"
+                                        # gates: plan | launch | rollout | pr | archive
 Other scripts import load/save/init/advance/log.
 """
-import json, os, sys, datetime
+import json, os, re, sys, datetime
 
 STAGES = ["plan", "preflight", "launch", "watch", "rollout", "cleanup", "done"]
 ROOT = os.environ.get("PROVE_IT_DIR", ".flagsmith")
@@ -89,7 +90,15 @@ def gate_key(st, gate):
     return gate
 
 
-def approve(name, gate):
+YES = re.compile(r"\b(yes|yep|yeah|y|approve[d]?|go ahead|ship it|do it|confirm(ed)?|lgtm|proceed with (the )?(launch|rollout|pr|plan|archive))\b", re.I)
+NOT_YES = re.compile(r"\b(no|not|don'?t|wait|stop|hold|cancel)\b", re.I)
+
+
+def approve(name, gate, said=""):
+    said = (said or "").strip()
+    if not said or not YES.search(said) or NOT_YES.search(said):
+        raise StateError(f"'{said}' is not an explicit yes for gate '{gate}'. Ask the user the gate question and wait; "
+                         "'continue' or silence is not approval.")
     st = load(name)
     if gate not in GATES:
         raise StateError(f"unknown gate {gate}; use one of {list(GATES)}")
@@ -99,7 +108,8 @@ def approve(name, gate):
         raise StateError("show the user `launch.py --dry-run` before approving launch")
     key = gate_key(st, gate)
     st.setdefault("approvals", {})[key] = now()
-    save(st); log(name, f"user approved {key}")
+    st.setdefault("approval_quotes", {})[key] = said[:200]
+    save(st); log(name, f"user approved {key}: \"{said[:200]}\"")
     if gate == "plan":
         st = advance(name, "plan")
     return key, st
@@ -133,8 +143,9 @@ if __name__ == "__main__":
         _out({"ok": True, "total_tokens": sum(st["tokens"].values())})
     if cmd == "approve":
         try:
-            key, st = approve(name, sys.argv[3])
-        except (StateError, IndexError) as e:
+            said = sys.argv[sys.argv.index("--user-said") + 1] if "--user-said" in sys.argv else ""
+            key, st = approve(name, sys.argv[3], said)
+        except (StateError, IndexError, ValueError) as e:
             _out({"ok": False, "error": str(e)}, 1)
         _out({"ok": True, "approved": key, "stage": st["stage"]})
     if cmd == "log":

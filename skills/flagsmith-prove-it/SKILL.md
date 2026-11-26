@@ -20,8 +20,9 @@ Scripts live in `scripts/` next to this file. Run them from the user's repo root
 2. Use the scripts, not raw `flagsmith` calls. Never paste raw API responses into the chat.
 3. Anything that changes Flagsmith: run with `--dry-run` first, show the user `would_run`, wait for yes.
 4. GATE = end your turn and ask the user. Silence is not yes. The scripts enforce gates: after the user says yes
-   in a NEW message, record it with `python3 $S/state.py approve <name> <gate>` (gates: plan, launch, rollout, pr, archive).
-   Never run `approve` in the same turn you asked the question. Each rollout step needs its own approval.
+   in a NEW message, record it with `python3 $S/state.py approve <name> <gate> --user-said "<their exact reply>"`
+   (gates: plan, launch, rollout, pr, archive). Never approve in the turn you asked. "continue", "go on" or "ok next"
+   is NOT approval: ask the specific gate question. Each rollout step needs its own yes.
 5. If the result has `"prod": true`, the user must type the environment name; pass it as `--confirm-env`.
 6. The plan is locked at launch. Never change the metric, split or sample size afterwards.
 7. On any failure: show `error`/`fix`, offer the `rollback` script, stop. Do not improvise fixes on production.
@@ -32,7 +33,7 @@ Scripts live in `scripts/` next to this file. Run them from the user's repo root
    `python3 $S/plan.py <name> --flag <flag> --metric <event> [--guardrail <event> --guardrail-direction down] --baseline 0.3 --mde 0.05 --hypothesis "..." [--daily <visitors/day>]`
    Show `min_per_variant` and `est_days`. If it is too long, suggest a bigger change or an earlier metric. GATE.
 2. **preflight**. `python3 $S/preflight.py <name>`. On `ok:false`, tell the user the `fix` and stop.
-3. **launch** (GATE). `python3 $S/launch.py <name> --dry-run`, show it, then run without `--dry-run`.
+3. **launch** (GATE). `python3 $S/launch.py <name> --dry-run`, show `would_run`, end your turn and ask. After yes: approve, then run without `--dry-run`.
    It writes the rollback script before any change. Then wrap the code path in the flag ([references/sdk.md](references/sdk.md)).
 4. **watch**. `python3 $S/watch.py <name>`. One verdict:
    `wait` (say how much sample is in, do nothing else) · `broken` (split mismatch: explain, offer rollback) ·

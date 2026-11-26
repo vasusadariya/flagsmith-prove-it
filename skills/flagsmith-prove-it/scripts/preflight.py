@@ -22,7 +22,7 @@ st = state.load(name)
 if not st:
     fail("plan", "run scripts/plan.py first")
 if st["stage"] == "plan":
-    fail("approval", f"plan not approved: show the plan to the user, wait for yes, then state.py approve {name} plan")
+    fail("approval", f"plan not approved: show the plan to the user, wait for yes, then state.py approve {name} plan --user-said \"<their reply>\"")
 if st["stage"] != "preflight":
     fail("stage", f"current stage is {st['stage']}")
 plan = st["plan"]

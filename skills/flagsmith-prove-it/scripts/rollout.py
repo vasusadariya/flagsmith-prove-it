@@ -32,7 +32,7 @@ if pre["prod"] and a.confirm_env != pre["env_name"] and not a.dry_run:
     fs.emit({"ok": False, "error": "production step: ask the user to type the environment name, then pass --confirm-env", "env": pre["env_name"]}, 1)
 
 if not a.dry_run and not state.approved(a.name, "rollout"):
-    fs.emit({"ok": False, "error": f"not approved: tell the user what the next step serves, wait for yes, then `state.py approve {a.name} rollout`"}, 1)
+    fs.emit({"ok": False, "error": f"not approved: tell the user what the next step serves, wait for yes, then `state.py approve {a.name} rollout --user-said \"<their reply>\"`"}, 1)
 
 steps = [75, 100] if decision == "treatment" else [100]
 done = st["data"].get("rollout", {}).get("steps_done", 0)
@@ -76,7 +76,7 @@ if not a.dry_run:
     state.update(a.name, "rollout", {"steps_done": done + 1})
     if done + 1 == len(steps):
         state.advance(a.name, "rollout", {"completed": True})
-        out["next"] = f"run cleanup.py {a.name} refs, edit the code, show the diff. GATE: only after yes, state.py approve {a.name} pr, then cleanup.py {a.name} pr"
+        out["next"] = f"run cleanup.py {a.name} refs, edit the code, show the diff. GATE: only after yes, state.py approve {a.name} pr --user-said \"<their reply>\", then cleanup.py {a.name} pr"
     else:
-        out["next"] = f"GATE: ask to go to {steps[done + 1]}%. Only after yes: state.py approve {a.name} rollout, then rollout.py {a.name}"
+        out["next"] = f"GATE: ask to go to {steps[done + 1]}%. Only after yes: state.py approve {a.name} rollout --user-said \"<their reply>\", then rollout.py {a.name}"
 fs.emit(out)

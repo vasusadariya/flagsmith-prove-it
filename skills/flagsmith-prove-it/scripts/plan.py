@@ -43,5 +43,5 @@ try:
 except state.StateError as e:
     print(json.dumps({"error": str(e)})); sys.exit(1)
 print(json.dumps({"ok": True, "plan": plan,
-                  "next": f"GATE: show this plan to the user and wait. Only after they say yes: state.py approve {a.name} plan"},
+                  "next": f"GATE: show this plan to the user and wait. Only after they say yes: state.py approve {a.name} plan --user-said \"<their reply>\""},
                  separators=(",", ":")))

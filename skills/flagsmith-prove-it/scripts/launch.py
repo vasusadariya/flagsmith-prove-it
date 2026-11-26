@@ -28,7 +28,7 @@ key, flag = pre["env_key"], plan["flag"]
 if a.dry_run:
     state.update(a.name, "launch", {"dry_run_shown": True})
 elif not state.approved(a.name, "launch"):
-    fail(f"not approved: show the user `launch.py {a.name} --dry-run`, wait for yes, then `state.py approve {a.name} launch`")
+    fail(f"not approved: show the user `launch.py {a.name} --dry-run`, wait for yes, then `state.py approve {a.name} launch --user-said \"<their reply>\"`")
 
 if pre["prod"] and a.confirm_env != pre["env_name"] and not a.dry_run:
     fail("production environment: ask the user to type the environment name, then pass --confirm-env", env=pre["env_name"])
@@ -110,7 +110,7 @@ out = {"ok": True, "experiment_id": exp_id, "feature_id": feature.get("id"),
        "treatment_option_id": (treat or {}).get("id"), "metrics": metric_refs,
        "rollback": rb_path, "kill_switch": f"flagsmith flag disable {flag}"}
 if a.dry_run:
-    out["next"] = f"GATE: show would_run to the user and wait. Only after yes: state.py approve {a.name} launch"
+    out["next"] = f"GATE: show would_run to the user and wait. Only after yes: state.py approve {a.name} launch --user-said \"<their reply>\""
 else:
     state.advance(a.name, "launch", out)
     out["next"] = "wrap the code path (references/sdk.md), deploy, then run watch.py"
