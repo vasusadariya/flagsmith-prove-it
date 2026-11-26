@@ -48,6 +48,11 @@ def evaluate(name, refresh=True):
            "rate": {"control": round(c.get("sum", 0) / n_c, 4) if n_c else None,
                     "treatment": round(t.get("sum", 0) / n_t, 4) if n_t else None},
            "chance_to_win": ctw, "lift": inf.get("lift"), "ci": [inf.get("ci_low"), inf.get("ci_high")], "srm_p": srm_p}
+    if srm_p is None and n_c + n_t >= 100:
+        ok, srm_p = stats.srm([n_c, n_t], [plan["split"][0], plan["split"][1]])
+        out["srm_p"], out["srm_source"] = round(srm_p, 4), "local"
+        if not ok:
+            return {"verdict": "broken", "why": f"sample ratio mismatch p={srm_p:.2g} (local check): the split is not {plan['split']}.", **out}
     if n_c and n_t:
         local, _ = stats.prob_beats(int(c.get("sum", 0)), n_c, int(t.get("sum", 0)), n_t, draws=20000)
         out["local_check"] = round(local, 4)
