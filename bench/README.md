@@ -39,3 +39,5 @@ Report **total** and **output** tokens; note cached input separately.
 | Run | Date | Stages | Total tokens | Notes |
 |---|---|---|---|---|
 | Rehearsal (Codex, gpt-5.6) | 26 Nov | plan + preflight | 12,295 | first session, before resume |
+| A: with skill (exp 1479) | 28 Nov | all 6, PR merged, flag archived | 76,336 | includes 2 fixed detours (docs false positive, stale branch) |
+| B: without skill (exp 1499) | 28 Nov | launch + watch, stalled at decision | 80,585 | isolated folder, new flag; 6+ exploratory commands, 3 web searches, no rollback, no SRM |

@@ -16,16 +16,41 @@ Built for Toggle Wars (WeMakeDevs × Flagsmith) · Track 04: Flagsmith Agent Ski
                                           auto-rollback
 ```
 
-## Real run (Flagsmith Cloud, 26 Nov 2026)
+## Results on real Flagsmith (Codex, Development environment)
+
+Traffic is simulated with `demo/simulate.py` (allowed by the hackathon rules); everything else is live Flagsmith Cloud.
+
+**Run 1: the guardrail save (experiment 702).** The big button won clicks (39.6% vs 26.9%, 99.95% chance to win)
+but raised bounces (52.6% vs 43.0%). The skill returned `loser: wins checkout_click but hurts guardrail bounce`,
+kept control, and opened a cleanup PR that removed the big-button branch ([PR #1](https://github.com/vasusadariya/flagsmith-prove-it/pull/1),
+report in [`docs/experiments/checkout.md`](docs/experiments/checkout.md)).
+
+**Run 2: the happy path (experiment 1479).** One prompt, a fresh Codex session:
 
 | | control | treatment |
 |---|---|---|
-| Users | 432 | 468 |
-| Click rate | 27.1% | **41.7%** |
+| Users | 454 | 432 |
+| Checkout click rate | 30.0% | **36.8%** |
 
-Flagsmith's Bayesian engine: **99.99% chance treatment wins**, lift +54% (95% CI +25% to +83%).
-Guardrail (bounce) unchanged. Planned sample (356 per variant) reached, so the skill called the winner,
-then shipped it 75% → 100% and completed experiment 603 with `rollout_decision: variant`.
+97.4% chance treatment wins (local cross-check 98.4%), split check p = 0.46, bounce guardrail passed.
+Codex asked before every change: plan → launch → 75% → 100% → cleanup PR → archive, each a separate "yes"
+recorded in the journal with the user's words.
+
+### Token benchmark: same task, same model (Codex, gpt-5.6), fresh sessions
+
+| | **with flagsmith-prove-it** | without the skill |
+|---|---|---|
+| Total tokens | **76,336** | 80,585 |
+| Finished the job (decide → ship → remove flag code → PR → archive) | **yes** | **no**: stalled at the decision |
+| Sample size and decision rule fixed before data | yes, locked in the state file | sized the test, then treated the planning lift as a pass bar |
+| Split (SRM) check | yes | no |
+| Guardrail rule | blocks only a credible regression | blocked on an "inconclusive" improvement |
+| Rollback written before the first change | yes | no |
+| Exploration (help pages, failed API probes, web searches) | none | 6+ commands, 3 web searches |
+| Approval before every user-facing change | enforced in code | asked once before launch |
+
+The skill run includes two detours that are now fixed (a docs false positive in cleanup and a stale git branch),
+so a clean run costs less. Protocol: [`bench/README.md`](bench/README.md).
 
 ## Why it is different
 
@@ -56,6 +81,9 @@ mkdir -p ~/.agents/skills && ln -s "$PWD/flagsmith-prove-it/skills/flagsmith-pro
 mkdir -p ~/.claude/skills && ln -s "$PWD/flagsmith-prove-it/skills/flagsmith-prove-it" ~/.claude/skills/
 ```
 
+Codex: run with network and keychain access for the Flagsmith CLI (e.g. `codex --sandbox danger-full-access`).
+The skill's own gates still stop every user-facing change until you approve it.
+
 Then, in a repo bound to Flagsmith: *"Use flagsmith-prove-it to test whether the big checkout button gets more clicks, then ship the winner."*
 
 ## Try it without an agent
@@ -77,7 +105,7 @@ python3 $S/cleanup.py demo refs
 
 ```
 skills/flagsmith-prove-it/
-  SKILL.md               stages, gates, rules (<60 lines)
+  SKILL.md               stages, gates, rules (~40 lines: agents re-read it every turn)
   scripts/               plan · preflight · launch · watch · rollout · cleanup · state · stats · fs
   references/            safety · stats · experiment-api · sdk (loaded on demand)
 demo/
