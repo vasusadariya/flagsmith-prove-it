@@ -46,6 +46,9 @@ if not fs.results(fs.api(fs.env_path(key, "warehouse-connections/"))):
     fail("warehouse", "Experimentation is not set up for this environment: open the Experiments tab in the Flagsmith dashboard and connect the managed warehouse once")
 
 existing = next((f for f in fs.results(fs.cli("feature", "list")) if f.get("name") == plan["flag"]), None)
+archived = False
+if not existing:
+    archived = any(f.get("name") == plan["flag"] for f in fs.results(fs.cli("feature", "list", "--include-archived")))
 
 busy = [e["name"] for e in fs.results(fs.api(fs.env_path(key, "experiments/")))
         if e.get("status") == "running" and (e.get("feature") or {}).get("name") == plan["flag"]]
@@ -53,6 +56,6 @@ if busy:
     fail("conflict", f"flag already has a running experiment: {busy[0]}")
 
 data = {"env_key": key, "env_name": env_name, "prod": "prod" in env_name.lower(),
-        "flag_exists": bool(existing), "gh": bool(shutil.which("gh"))}
+        "flag_exists": bool(existing) or archived, "flag_archived": archived, "gh": bool(shutil.which("gh"))}
 state.advance(name, "preflight", data)
 fs.emit({"ok": True, **data})

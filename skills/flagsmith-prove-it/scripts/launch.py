@@ -47,6 +47,9 @@ def write_rollback(exp_id=None):
         lines.append(f"# flagsmith flag disable {flag}")
     else:
         lines.append(f"# previous flag state is saved in {a.name}.before.json")
+    if pre.get("flag_archived"):
+        lines.append(f"# the flag was archived before this experiment; re-archive after rollback:")
+        lines.append(f"# flagsmith feature update {flag} --archive")
     lines.append(f"python3 {os.path.join(HERE, 'state.py')} log {a.name} rollback run")
     if a.dry_run:
         return
@@ -61,7 +64,9 @@ if pre["flag_exists"] and not a.dry_run:
         json.dump(fs.cli("flag", "get", flag), f, indent=2)
 write_rollback()
 
-# 2. flag and variant
+# 2. flag and variant (an archived flag from an earlier experiment is restored, not recreated)
+if pre.get("flag_archived"):
+    fs.cli("feature", "update", flag, "--unarchive", mutate=True)
 if not pre["flag_exists"]:
     fs.cli("feature", "create", flag, "--value", "control", "--enabled",
            "--description", f"prove-it: {plan['hypothesis']}"[:250], mutate=True)

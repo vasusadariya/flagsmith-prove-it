@@ -83,6 +83,8 @@ skills/flagsmith-prove-it/
 demo/
   app/                   Acme Checkout: a one-page app wired to Flagsmith Experimentation
   simulate.py            simulated visitors (exposures + conversions) for the demo
+docs/experiments/        reports the skill writes into each cleanup PR
+bench/                   token benchmark: Codex with vs without the skill
 ```
 
 ## License
