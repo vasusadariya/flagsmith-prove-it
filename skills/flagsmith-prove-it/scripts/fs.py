@@ -25,7 +25,13 @@ def _run(argv, stdin=None, mutate=False):
         raise RuntimeError(f"`{' '.join(argv[:4])}` failed: {msg}")
     out = r.stdout.strip()
     try:
-        return json.loads(out) if out else {}
+        data = json.loads(out) if out else {}
+        # an API error body (e.g. {"detail": "Authentication credentials were not provided."}) is not data
+        if isinstance(data, dict) and set(data) <= {"detail", "code"} and "detail" in data:
+            raise RuntimeError(f"Flagsmith API refused `{' '.join(argv[1:3])}`: {data['detail']} "
+                               "(inside an agent sandbox the CLI may lack network or keychain access; "
+                               "set FLAGSMITH_API_KEY or allow network)")
+        return data
     except json.JSONDecodeError:
         raise RuntimeError(f"`{' '.join(argv[:3])}` did not return JSON (network blocked by a sandbox?): {out[:200]}")
 

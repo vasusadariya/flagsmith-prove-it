@@ -18,7 +18,8 @@ Scripts live in `scripts/` next to this file. Run them from the user's repo root
 ## Rules
 1. Before EVERY reply about the experiment, run `python3 $S/state.py status <name>` and follow its `next`.
    The state file is the only truth: never answer from earlier messages in the chat, they go stale.
-2. Use the scripts, not raw `flagsmith` calls. Never paste raw API responses into the chat.
+2. Use the scripts, not raw `flagsmith` calls, and don't paste raw API responses into the chat.
+   Exception: if the user explicitly asks to debug, read-only commands they name are fine.
 3. Anything that changes Flagsmith: run with `--dry-run` first, show the user `would_run`, wait for yes.
 4. GATE = end your turn and ask the user. Silence is not yes. The scripts enforce gates: after the user says yes
    in a NEW message, record it with `python3 $S/state.py approve <name> <gate> --user-said "<their exact reply>"`

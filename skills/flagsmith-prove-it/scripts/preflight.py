@@ -42,7 +42,11 @@ try:
 except RuntimeError as e:
     fail("environment", f"cannot read environment {key}: {e}")
 
-if not fs.results(fs.api(fs.env_path(key, "warehouse-connections/"))):
+try:
+    wh = fs.api(fs.env_path(key, "warehouse-connections/"))
+except RuntimeError as e:
+    fail("api", str(e))
+if not fs.results(wh):
     fail("warehouse", "Experimentation is not set up for this environment: open the Experiments tab in the Flagsmith dashboard and connect the managed warehouse once")
 
 existing = next((f for f in fs.results(fs.cli("feature", "list")) if f.get("name") == plan["flag"]), None)
