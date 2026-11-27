@@ -35,7 +35,8 @@ def git(*args, mutate=False):
 
 
 def refs():
-    out = git("grep", "-n", "-I", "-F", flag, "--", ".", ":!.flagsmith", ":!docs/experiments", ":!**/SKILL.md")
+    # code only: docs, reports and the skill itself may mention the flag without reading it
+    out = git("grep", "-n", "-I", "-F", flag, "--", ".", ":!.flagsmith", ":!*.md", ":!*.mdx", ":!*.txt")
     return [l[:160] for l in out.splitlines() if l]
 
 
@@ -74,10 +75,13 @@ if a.action == "pr":
 
 Plan was pre-registered and locked at launch. Full trail: `.flagsmith/journal.log`.
 """
-    branch = f"prove-it/remove-{flag}"
+    branch = f"prove-it/{a.name}-remove-{flag}"
     base = git("rev-parse", "--abbrev-ref", "HEAD") or "main"
     if base == branch:
         fs.emit({"ok": False, "error": f"already on {branch}; switch back to the base branch first"}, 1)
+    if git("rev-parse", "--verify", "--quiet", f"refs/heads/{branch}"):
+        fs.emit({"ok": False, "error": f"branch {branch} already exists (an earlier attempt?)",
+                 "fix": f"git branch -D {branch}  (and git push origin --delete {branch} if it was pushed)"}, 1)
     if not a.dry_run:
         os.makedirs("docs/experiments", exist_ok=True)
         with open(f"docs/experiments/{a.name}.md", "w") as f:
