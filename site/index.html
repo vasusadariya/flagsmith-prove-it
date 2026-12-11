@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>flagsmith-prove-it: prove it, ship it, clean it</title>
+<meta name="description" content="An Agent Skill that takes your coding agent through a whole Flagsmith job: an honest A/B experiment, a staged rollout of the winner, and a PR that deletes the flag. Winner of Toggle Wars Track 04.">
+<meta property="og:title" content="flagsmith-prove-it: prove it, ship it, clean it">
+<meta property="og:description" content="Agent Skill for Flagsmith: experiment, staged rollout, cleanup PR, with a human yes at every gate. Toggle Wars Track 04 winner.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 20'%3E%3Crect width='34' height='20' rx='10' fill='%237EE787'/%3E%3Ccircle cx='24' cy='10' r='7' fill='%230A0C10'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0C10}
+html{scroll-behavior:smooth}
+a{color:#7EE787;text-decoration:none}a:hover{color:#B4F5BA}
+code,pre{font-family:'JetBrains Mono',ui-monospace,monospace}
+@media (max-width:640px){.nav-link{display:none}}
+a:focus-visible,button:focus-visible{outline:2px solid #7EE787;outline-offset:3px}
+</style>
+</head>
+<body>
+<div style="background: #0A0C10; color: #E8EAEE; font-family: Inter, system-ui, sans-serif; font-size: 17px; line-height: 1.6; min-height: 100vh">
+
+<header style="max-width: 1200px; margin: 0 auto; padding: 22px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="#top" style="display: flex; align-items: center; gap: 10px; color: #E8EAEE; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 19px">
+<span aria-hidden="true" style="width: 34px; height: 20px; border-radius: 999px; background: #7EE787; position: relative; display: inline-block"><span style="position: absolute; right: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: #0A0C10"></span></span>
+prove-it
+</a>
+<nav style="display: flex; flex-wrap: wrap; align-items: center; gap: 26px; font-size: 15px">
+<a href="#how" class="nav-link" style="color: #9AA3B2">How it works</a>
+<a href="#results" class="nav-link" style="color: #9AA3B2">Results</a>
+<a href="#benchmark" class="nav-link" style="color: #9AA3B2">Benchmark</a>
+<a href="#install" class="nav-link" style="color: #9AA3B2">Install</a>
+<a href="https://github.com/vasusadariya/flagsmith-prove-it" style="color: #0A0C10; background: #E8EAEE; padding: 9px 16px; border-radius: 10px; font-weight: 600">GitHub</a>
+</nav>
+</header>
+
+<section id="top" style="max-width: 1200px; margin: 0 auto; padding: 72px 24px 96px; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+<div style="flex: 1 1 480px; min-width: 0">
+<p style="display: inline-flex; align-items: center; gap: 10px; margin: 0 0 28px; padding: 7px 14px; border: 1px solid #2E3A2C; border-radius: 999px; background: #0F1A12; color: #B4F5BA; font-size: 14px; font-weight: 500">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
+Winner · Track 04 Agent Skills · Toggle Wars, WeMakeDevs × Flagsmith
+</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(48px, 7vw, 84px); line-height: 1.02; letter-spacing: -0.035em">Prove it.<br>Ship it.<br><span style="color: #7EE787">Clean it.</span></h1>
+<p style="margin: 28px 0 0; max-width: 560px; font-size: 20px; color: #B8C0CC">An Agent Skill that takes your coding agent through a whole Flagsmith job: an honest A/B experiment, a staged rollout of the winner, and a merged PR that deletes the flag. A human approves every change users can see.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px">
+<a href="#install" style="display: inline-flex; align-items: center; gap: 10px; padding: 15px 24px; border-radius: 12px; background: #7EE787; color: #0A0C10; font-weight: 600; font-size: 16px">Install the skill</a>
+<a href="https://youtu.be/4bWCG9naQ58" style="display: inline-flex; align-items: center; gap: 10px; padding: 15px 24px; border-radius: 12px; border: 1px solid #2B313D; color: #E8EAEE; font-weight: 600; font-size: 16px">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4V8z"/></svg>
+Watch the 3-min demo</a>
+</div>
+<p style="margin: 22px 0 0; font-size: 14px; color: #8B94A3">Works with Codex and Claude Code · Built on the Flagsmith CLI · MIT licensed</p>
+</div>
+
+<div style="flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="border: 1px solid #232833; border-radius: 18px; background: #12151B; padding: 22px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<div>
+<p style="margin: 0; font-size: 13px; color: #8B94A3">Flag</p>
+<p style="margin: 2px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 15px">big_checkout_button</p>
+</div>
+<button type="button" id="flag-toggle" aria-label="Toggle the flag to preview each variant" aria-pressed="true" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 8px 6px 14px; border: 1px solid #2B313D; border-radius: 999px; background: #0A0C10; color: #E8EAEE; font: 500 14px Inter, sans-serif; cursor: pointer">
+<span id="v-label">treatment</span>
+<span style="width: 46px; height: 26px; border-radius: 999px; background: #7EE787; position: relative; display: inline-block" id="v-track"><span id="v-knob" style="position: absolute; top: 3px; left: 23px; width: 20px; height: 20px; border-radius: 50%; background: #E8EAEE"></span></span>
+</button>
+</div>
+<div style="margin-top: 18px; border-radius: 14px; background: #F4F2EE; color: #1C1C1E; padding: 22px">
+<p style="margin: 0; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #5E5E63">Your cart</p>
+<p style="margin: 4px 0 2px; font-weight: 600; font-size: 18px">Noise-cancelling headphones</p>
+<p style="margin: 0 0 16px; font-size: 24px; font-weight: 700">₹8,499</p>
+<div id="v-treat">
+<span style="display: block; text-align: center; padding: 14px; border-radius: 12px; background: #1F6F4A; color: #FFFFFF; font-weight: 600; font-size: 17px">Place order securely<span style="display: block; font-weight: 400; font-size: 13px">Pay on delivery available</span></span>
+</div>
+<div id="v-ctrl" hidden>
+<span style="display: inline-block; padding: 8px 14px; border: 1px solid #C7C7CC; border-radius: 8px; color: #3A3A3C; font-size: 14px">Checkout</span>
+</div>
+</div>
+<p style="margin: 14px 0 0; font-size: 14px; color: #9AA3B2"><span id="v-note">Treatment: 36.8% clicked checkout. Shipped to 100%.</span></p>
+</div>
+<div style="border: 1px solid #232833; border-radius: 18px; background: #0E1116; padding: 20px 22px; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.75; color: #9AA3B2; overflow-x: auto">
+<div><span style="color: #7EE787">watch</span> verdict <span style="color: #E8EAEE">winner</span> · 36.8% vs 30.0% · P(win) 97.4%</div>
+<div><span style="color: #7EE787">check</span> split ok (SRM p=0.46) · guardrail bounce ok</div>
+<div><span style="color: #F5B841">gate</span> Ship treatment to 75%? <span style="color: #E8EAEE">› yes, ship it</span></div>
+<div><span style="color: #7EE787">rollout</span> 75% → 100% · health check passed</div>
+<div><span style="color: #7EE787">cleanup</span> PR opened · flag archived</div>
+</div>
+</div>
+</section>
+
+<section style="border-top: 1px solid #1A1F27; border-bottom: 1px solid #1A1F27; background: #0D1015">
+<div style="max-width: 1200px; margin: 0 auto; padding: 72px 24px">
+<h2 style="margin: 0; max-width: 760px; font-family: 'Space Grotesk', sans-serif; font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -0.02em">Agents can flip a flag. Shipping safely is a whole job.</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 40px">
+<div style="border: 1px solid #232833; border-radius: 16px; padding: 26px; background: #12151B">
+<p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">They call results early</p>
+<p style="margin: 10px 0 0; color: #9AA3B2">No sample size, no stop rule. A lucky first hour becomes a "winner".</p>
+</div>
+<div style="border: 1px solid #232833; border-radius: 16px; padding: 26px; background: #12151B">
+<p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">They skip the guardrails</p>
+<p style="margin: 10px 0 0; color: #9AA3B2">A button that wins clicks but drives users away still ships, straight to 100%.</p>
+</div>
+<div style="border: 1px solid #232833; border-radius: 16px; padding: 26px; background: #12151B">
+<p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">They leave flag debt</p>
+<p style="margin: 10px 0 0; color: #9AA3B2">The test ends, the dead branch and the stale flag stay in the code forever.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="how" style="max-width: 1200px; margin: 0 auto; padding: 96px 24px">
+<p style="margin: 0; color: #7EE787; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase">How it works</p>
+<h2 style="margin: 12px 0 0; max-width: 820px; font-family: 'Space Grotesk', sans-serif; font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -0.02em">One prompt. Six stages. A yes from you at every gate.</h2>
+<p style="margin: 18px 0 0; max-width: 700px; color: #9AA3B2">The skill is a state machine saved in your repo, so an experiment that runs for days resumes in a fresh agent session exactly where it stopped.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 18px; margin-top: 48px">
+
+<div style="border: 1px solid #232833; border-radius: 16px; padding: 24px; background: #12151B; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #8B94A3">01</span>
+<span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; color: #F5B841; border: 1px solid #4A3B1C">Your yes</span>
+</div>
+<p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Plan</p>
+<p style="margin: 0; color: #9AA3B2; font-size: 16px">Writes the hypothesis, computes the sample size and locks the metrics, split and stop rule before any data exists.</p>
+</div>
+
+<div style="border: 1px solid #232833; border-radius: 16px; padding: 24px; background: #12151B; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #8B94A3">02</span>
+<span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; color: #9AA3B2; border: 1px solid #2B313D">Automatic</span>
+</div>
+<p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Preflight</p>
+<p style="margin: 0; color: #9AA3B2; font-size: 16px">Checks CLI login, environment, warehouse, archived flags and clashing experiments, and says exactly what to fix.</p>
+</div>
+
+<div style="border: 1px solid #232833; border-radius: 16px; padding: 24px; background: #12151B; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #8B94A3">03</span>
+<span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; color: #F5B841; border: 1px solid #4A3B1C">Your yes</span>
+</div>
+<p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Launch</p>
+<p style="margin: 0; color: #9AA3B2; font-size: 16px">Shows a dry run first, writes the rollback script, then creates the flag, variant, metrics and experiment.</p>
+</div>
+
+<div style="border: 1px solid #232833; border-radius: 16px; padding: 24px; background: #12151B; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #8B94A3">04</span>
+<span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; color: #9AA3B2; border: 1px solid #2B313D">Automatic</span>
+</div>
+<p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Watch</p>
+<p style="margin: 0; color: #9AA3B2; font-size: 16px">One plain verdict from Flagsmith’s Bayesian results, a split check, a guardrail and a local cross-check. No early calls.</p>
+</div>
+
+<div style="border: 1px solid #232833; border-radius: 16px; padding: 24px; background: #12151B; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #8B94A3">05</span>
+<span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; color: #F5B841; border: 1px solid #4A3B1C">Your yes</span>
+</div>
+<p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Rollout</p>
+<p style="margin: 0; color: #9AA3B2; font-size: 16px">50% → 75% → 100%, users only ever move to the winner, health check between steps, automatic rollback.</p>
+</div>
+
+<div style="border: 1px solid #232833; border-radius: 16px; padding: 24px; background: #12151B; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #8B94A3">06</span>
+<span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; color: #F5B841; border: 1px solid #4A3B1C">Your yes</span>
+</div>
+<p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Cleanup</p>
+<p style="margin: 0; color: #9AA3B2; font-size: 16px">Removes the losing code, opens a PR with the experiment report, archives the flag only when no code reads it.</p>
+</div>
+
+</div>
+</section>
+
+<section style="background: #0D1015; border-top: 1px solid #1A1F27; border-bottom: 1px solid #1A1F27">
+<div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px">
+<p style="margin: 0; color: #F5B841; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase">Safe around production</p>
+<h2 style="margin: 12px 0 0; max-width: 820px; font-family: 'Space Grotesk', sans-serif; font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -0.02em">Guardrails enforced in code, not just written in a prompt.</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 1px; margin-top: 48px; background: #232833; border: 1px solid #232833; border-radius: 16px; overflow: hidden">
+
+<div style="background: #12151B; padding: 26px">
+<p style="margin: 0; font-weight: 600; font-size: 18px">Approvals enforced in code</p>
+<p style="margin: 8px 0 0; color: #9AA3B2; font-size: 16px">Scripts refuse to change anything until your explicit yes is recorded. “continue” does not count.</p>
+</div>
+
+<div style="background: #12151B; padding: 26px">
+<p style="margin: 0; font-weight: 600; font-size: 18px">Rollback before the first change</p>
+<p style="margin: 8px 0 0; color: #9AA3B2; font-size: 16px">A rollback script is written before launch touches Flagsmith, and printed at every stage.</p>
+</div>
+
+<div style="background: #12151B; padding: 26px">
+<p style="margin: 0; font-weight: 600; font-size: 18px">A plan nobody can move</p>
+<p style="margin: 8px 0 0; color: #9AA3B2; font-size: 16px">Hypothesis, metrics and sample size lock at launch, so results are never cherry-picked.</p>
+</div>
+
+<div style="background: #12151B; padding: 26px">
+<p style="margin: 0; font-weight: 600; font-size: 18px">Honest statistics</p>
+<p style="margin: 8px 0 0; color: #9AA3B2; font-size: 16px">Sample-ratio check, guardrail metric and a no-peeking rule before any winner is called.</p>
+</div>
+
+<div style="background: #12151B; padding: 26px">
+<p style="margin: 0; font-weight: 600; font-size: 18px">Production needs your typing</p>
+<p style="margin: 8px 0 0; color: #9AA3B2; font-size: 16px">Any environment named prod needs you to type its name before a change goes through.</p>
+</div>
+
+<div style="background: #12151B; padding: 26px">
+<p style="margin: 0; font-weight: 600; font-size: 18px">An audit trail</p>
+<p style="margin: 8px 0 0; color: #9AA3B2; font-size: 16px">Every approval is journaled with your exact words, and every PR carries the experiment report.</p>
+</div>
+
+</div>
+</div>
+</section>
+
+<section id="results" style="max-width: 1200px; margin: 0 auto; padding: 96px 24px">
+<p style="margin: 0; color: #7EE787; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase">Real runs on Flagsmith Cloud</p>
+<h2 style="margin: 12px 0 0; max-width: 820px; font-family: 'Space Grotesk', sans-serif; font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -0.02em">It ships winners. It also refuses to ship fake ones.</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 48px">
+<div style="flex: 1 1 520px; min-width: 0; border: 1px solid #2E3A2C; border-radius: 18px; padding: 30px; background: #0F1A12">
+<p style="margin: 0; font-size: 14px; color: #B4F5BA; font-weight: 600">Happy path · experiment 1479</p>
+<p style="margin: 10px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600">The big button wins and ships</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin-top: 26px">
+<div><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 700; color: #7EE787">36.8%</p><p style="margin: 0; color: #9AA3B2; font-size: 14px">checkout clicks vs 30.0%</p></div>
+<div><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 700">97.4%</p><p style="margin: 0; color: #9AA3B2; font-size: 14px">chance treatment wins</p></div>
+<div><p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; font-weight: 700">0.46</p><p style="margin: 0; color: #9AA3B2; font-size: 14px">split check p-value, healthy</p></div>
+</div>
+<p style="margin: 24px 0 0; color: #B8C0CC; font-size: 16px">Plan → launch → 75% → 100% → cleanup PR → flag archived. Six separate yeses, each logged with the user's own words.</p>
+</div>
+<div style="flex: 1 1 420px; min-width: 0; border: 1px solid #3D3220; border-radius: 18px; padding: 30px; background: #19150D">
+<p style="margin: 0; font-size: 14px; color: #F5B841; font-weight: 600">Guardrail save · experiment 702</p>
+<p style="margin: 10px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600">A "winner" that hurt users stayed off</p>
+<p style="margin: 22px 0 0; color: #B8C0CC; font-size: 16px">Treatment won clicks, 39.6% vs 26.9% at 99.95% confidence, but bounces rose from 43.0% to 52.6%.</p>
+<p style="margin: 16px 0 0; padding: 14px 16px; border-radius: 12px; background: #0A0C10; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #F5B841; overflow-x: auto">verdict: loser · wins checkout_click but hurts guardrail bounce</p>
+<p style="margin: 16px 0 0; color: #9AA3B2; font-size: 15px">Control kept, losing code removed in <a href="https://github.com/vasusadariya/flagsmith-prove-it/pull/1">PR #1</a>.</p>
+</div>
+</div>
+<p style="margin: 18px 0 0; color: #8B94A3; font-size: 14px">Traffic simulated with the repo's simulator, as the hackathon allowed. Flags, experiments, results and rollouts are live Flagsmith Cloud.</p>
+</section>
+
+<section id="benchmark" style="background: #0D1015; border-top: 1px solid #1A1F27; border-bottom: 1px solid #1A1F27">
+<div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px">
+<p style="margin: 0; color: #7EE787; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase">Token benchmark</p>
+<h2 style="margin: 12px 0 0; max-width: 820px; font-family: 'Space Grotesk', sans-serif; font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -0.02em">The whole job, in fewer tokens than a plain agent spends getting stuck.</h2>
+<p style="margin: 18px 0 0; max-width: 700px; color: #9AA3B2">Same task, same model (Codex, GPT-5.6), fresh sessions. Every script returns one line of JSON, so the agent never reads raw API output.</p>
+<div style="margin-top: 40px; border: 1px solid #232833; border-radius: 16px; overflow-x: auto; background: #12151B">
+<table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 16px">
+<thead>
+<tr style="text-align: left; color: #8B94A3; font-size: 14px">
+<th scope="col" style="padding: 18px 22px; font-weight: 500; border-bottom: 1px solid #232833">Measure</th>
+<th scope="col" style="padding: 18px 22px; font-weight: 600; color: #7EE787; border-bottom: 1px solid #232833">With prove-it</th>
+<th scope="col" style="padding: 18px 22px; font-weight: 500; border-bottom: 1px solid #232833">Without the skill</th>
+</tr>
+</thead>
+<tbody>
+
+<tr>
+<th scope="row" style="padding: 16px 22px; text-align: left; font-weight: 500; color: #B8C0CC; border-bottom: 1px solid #1A1F27">Total tokens</th>
+<td style="padding: 16px 22px; font-weight: 600; border-bottom: 1px solid #1A1F27">76,336</td>
+<td style="padding: 16px 22px; color: #9AA3B2; border-bottom: 1px solid #1A1F27">80,585</td>
+</tr>
+
+<tr>
+<th scope="row" style="padding: 16px 22px; text-align: left; font-weight: 500; color: #B8C0CC; border-bottom: 1px solid #1A1F27">Finished the job</th>
+<td style="padding: 16px 22px; font-weight: 600; border-bottom: 1px solid #1A1F27">Shipped, PR merged, flag archived</td>
+<td style="padding: 16px 22px; color: #9AA3B2; border-bottom: 1px solid #1A1F27">No, stalled at the decision</td>
+</tr>
+
+<tr>
+<th scope="row" style="padding: 16px 22px; text-align: left; font-weight: 500; color: #B8C0CC; border-bottom: 1px solid #1A1F27">Decision rule fixed before data</th>
+<td style="padding: 16px 22px; font-weight: 600; border-bottom: 1px solid #1A1F27">Yes, locked at launch</td>
+<td style="padding: 16px 22px; color: #9AA3B2; border-bottom: 1px solid #1A1F27">Misread the planning lift as a pass bar</td>
+</tr>
+
+<tr>
+<th scope="row" style="padding: 16px 22px; text-align: left; font-weight: 500; color: #B8C0CC; border-bottom: 1px solid #1A1F27">Split (SRM) check</th>
+<td style="padding: 16px 22px; font-weight: 600; border-bottom: 1px solid #1A1F27">Yes</td>
+<td style="padding: 16px 22px; color: #9AA3B2; border-bottom: 1px solid #1A1F27">No</td>
+</tr>
+
+<tr>
+<th scope="row" style="padding: 16px 22px; text-align: left; font-weight: 500; color: #B8C0CC; border-bottom: 1px solid #1A1F27">Rollback ready before launch</th>
+<td style="padding: 16px 22px; font-weight: 600; border-bottom: 1px solid #1A1F27">Yes</td>
+<td style="padding: 16px 22px; color: #9AA3B2; border-bottom: 1px solid #1A1F27">No</td>
+</tr>
+
+<tr>
+<th scope="row" style="padding: 16px 22px; text-align: left; font-weight: 500; color: #B8C0CC; border-bottom: 1px solid #1A1F27">Exploration needed</th>
+<td style="padding: 16px 22px; font-weight: 600; border-bottom: 1px solid #1A1F27">None</td>
+<td style="padding: 16px 22px; color: #9AA3B2; border-bottom: 1px solid #1A1F27">6+ help pages and probes, 3 web searches</td>
+</tr>
+
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section style="max-width: 1200px; margin: 0 auto; padding: 96px 24px">
+<a href="https://youtu.be/4bWCG9naQ58" style="display: flex; flex-wrap: wrap; align-items: center; gap: 32px; padding: 40px; border: 1px solid #232833; border-radius: 22px; background: #12151B; color: #E8EAEE">
+<span aria-hidden="true" style="flex: 0 0 auto; width: 88px; height: 88px; border-radius: 50%; background: #7EE787; display: flex; align-items: center; justify-content: center">
+<svg width="34" height="34" viewBox="0 0 24 24" fill="#0A0C10"><path d="M8 5v14l11-7z"/></svg>
+</span>
+<span style="flex: 1 1 360px; min-width: 0">
+<span style="display: block; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600; line-height: 1.2">Watch one prompt run the whole lifecycle</span>
+<span style="display: block; margin-top: 8px; color: #9AA3B2">3-minute demo: Codex plans, launches, reads the verdict, rolls out in steps and opens the cleanup PR, stopping for a yes each time.</span>
+</span>
+<span style="color: #7EE787; font-weight: 600">Play on YouTube →</span>
+</a>
+</section>
+
+<section id="install" style="background: #0D1015; border-top: 1px solid #1A1F27">
+<div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: flex; flex-wrap: wrap; gap: 48px">
+<div style="flex: 1 1 380px; min-width: 0">
+<p style="margin: 0; color: #7EE787; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase">Get started</p>
+<h2 style="margin: 12px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -0.02em">Install in one line. Prove your next change today.</h2>
+<p style="margin: 18px 0 0; color: #9AA3B2">Needs the Flagsmith CLI logged in with <code style="color: #E8EAEE">flagsmith init</code> in your repo, plus git, python3 and gh. Works on Flagsmith Cloud and self-hosted.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px">
+
+<code style="padding: 6px 10px; border-radius: 8px; border: 1px solid #232833; background: #12151B; font-size: 13px; color: #B8C0CC">feature create</code>
+
+<code style="padding: 6px 10px; border-radius: 8px; border: 1px solid #232833; background: #12151B; font-size: 13px; color: #B8C0CC">feature variant add</code>
+
+<code style="padding: 6px 10px; border-radius: 8px; border: 1px solid #232833; background: #12151B; font-size: 13px; color: #B8C0CC">feature update --archive</code>
+
+<code style="padding: 6px 10px; border-radius: 8px; border: 1px solid #232833; background: #12151B; font-size: 13px; color: #B8C0CC">flag get</code>
+
+<code style="padding: 6px 10px; border-radius: 8px; border: 1px solid #232833; background: #12151B; font-size: 13px; color: #B8C0CC">eval --test</code>
+
+<code style="padding: 6px 10px; border-radius: 8px; border: 1px solid #232833; background: #12151B; font-size: 13px; color: #B8C0CC">environment get</code>
+
+<code style="padding: 6px 10px; border-radius: 8px; border: 1px solid #232833; background: #12151B; font-size: 13px; color: #B8C0CC">flagsmith api</code>
+
+<code style="padding: 6px 10px; border-radius: 8px; border: 1px solid #232833; background: #12151B; font-size: 13px; color: #B8C0CC">--json</code>
+
+</div>
+</div>
+<div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="border: 1px solid #232833; border-radius: 16px; background: #0A0C10; overflow: hidden">
+<p style="margin: 0; padding: 12px 18px; border-bottom: 1px solid #232833; font-size: 13px; color: #8B94A3">1 · Install</p>
+<pre style="margin: 0; padding: 18px; font-size: 15px; color: #E8EAEE; overflow-x: auto"><span style="color: #7EE787">$</span> npx skills add vasusadariya/flagsmith-prove-it</pre>
+</div>
+<div style="border: 1px solid #232833; border-radius: 16px; background: #0A0C10; overflow: hidden">
+<p style="margin: 0; padding: 12px 18px; border-bottom: 1px solid #232833; font-size: 13px; color: #8B94A3">2 · Ask your agent</p>
+<p style="margin: 0; padding: 18px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #B8C0CC; white-space: pre-wrap">Use the flagsmith-prove-it skill. Prove the big checkout button gets more clicks than the small one, then ship the winner and clean up the flag.</p>
+</div>
+<a href="https://github.com/vasusadariya/flagsmith-prove-it" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; padding: 15px 24px; border-radius: 12px; background: #7EE787; color: #0A0C10; font-weight: 600">Read the docs on GitHub →</a>
+</div>
+</div>
+</section>
+
+<footer style="border-top: 1px solid #1A1F27">
+<div style="max-width: 1200px; margin: 0 auto; padding: 32px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 14px; color: #8B94A3">
+<p style="margin: 0">Built by <a href="https://www.vasusadariya.dev/">Vasu Sadariya</a> · Team HackOps · MIT License</p>
+<p style="margin: 0">Built on <a href="https://flagsmith.com">Flagsmith</a> Experimentation and the Flagsmith CLI</p>
+</div>
+</footer>
+</div>
+<script>
+(function(){
+  var on = true, b = document.getElementById('flag-toggle');
+  function render(){
+    document.getElementById('v-treat').hidden = !on;
+    document.getElementById('v-ctrl').hidden = on;
+    document.getElementById('v-label').textContent = on ? 'treatment' : 'control';
+    document.getElementById('v-note').textContent = on ? 'Treatment: 36.8% clicked checkout. Shipped to 100%.' : 'Control: 30.0% clicked checkout.';
+    document.getElementById('v-track').style.background = on ? '#7EE787' : '#3A404C';
+    document.getElementById('v-knob').style.left = on ? '23px' : '3px';
+    b.setAttribute('aria-pressed', String(on));
+  }
+  b.addEventListener('click', function(){ on = !on; render(); });
+})();
+</script>
+</body>
+</html>
